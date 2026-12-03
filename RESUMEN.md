@@ -44,3 +44,23 @@ Fecha / objetivo / avances / pruebas / decisiones / bloqueos / próximo paso.
 - Pelota guiada por las posiciones reales de los pies animados, con arrastre, liberación y amortiguación; menor tamaño, cercana al suelo y con rotación por desplazamiento.
 - Unificado el reloj de animación/pelota con el de simulación. Ajustada la separación mínima de filas a 1,8 s para admitir dos maniobras completas.
 - Ocho pruebas de simulación y prueba de movimiento real con secuencia visual y métricas de continuidad/contacto. Material de revisión en `artifacts/dribble-sequence.png` y `dribble-verification.json`.
+
+## 2026-12-03 — Rivales vivos, barridas y sombrerito
+- Sustituidos los defensores rígidos por futbolistas arcade articulados, con carrera y avance propio. Parte de ellos avisa y ejecuta barrida con pierna extendida, marcas y césped levantado.
+- Añadido sombrerito al salto: gesto de elevación/equilibrio sobre el rig actual, arco por encima de la cabeza, halo, estela, backspin y recepción amortiguada. Superar un rival por arriba suma +100 y cuenta en resultados.
+- Efectos de monedas, regates, impactos, lanzamiento y aterrizaje con partículas y ondas reutilizables. Destello periférico y cámara breve al chocar.
+- Once tests de simulación aprobados. Prueba real de rivales, barrida, arco/recepción, puntuación, pausa y doce reinicios con materiales reutilizados. Revisada la secuencia visual en `artifacts/sombrerito-sequence.png`.
+
+## 2026-12-03 — Dificultad progresiva, relojes y barreras humanas
+- Añadidos cinco niveles cada 20 s, aumento continuo de velocidad, mayor presencia de barridas/rivales y reducción progresiva del intervalo entre encuentros.
+- Relojes de +5 s que extienden el tiempo real de partida, con límite total de 600 s, HUD y partículas, pausa y reinicio. Resultados incluye relojes, segundos extra y nivel.
+- Conservadas las vallas amarillas e incorporadas barreras de tiro libre de dos personas en dos carriles contiguos, con aviso del carril libre y colisión única de la formación.
+- Planificación por tiempo de llegada para combinar obstáculos estáticos y rivales en movimiento sin cerrar las rutas; pickups alineados con la llegada de su fila.
+- Diecisiete tests de lógica aprobados, incluyendo 60 recorridos simulados con controles y dos rangos de velocidad. Prueba de navegador de barrera, valla, reloj, +5 s real, pausa, resultados y reinicio; capturas en `artifacts/`.
+
+## 2026-12-03 — Ritmo cercano y game feel
+- Velocidad inicial/máxima elevadas a 18/32. Primera fila a 0,45 s; primer encuentro en torno a 2,8 s de carrera. Anticipación reducida de unos 7 s a 2,35–2,6 s, con rutas y orden de llegada conservados.
+- Eliminado el cartel de barrera humana. Añadidas franjas de césped, líneas de cancha, estelas periféricas y polvo de pisadas para reforzar el avance.
+- Respuesta de cámara suave, impacto de 45 ms, etiquetas de recompensa reutilizables, pulsos de HUD, rachas y escapes ajustados sin alterar los puntos base.
+- Audio sintético local con control de silencio, pausa y límite de voces. Movimiento reducido comprobado para cámara, estelas y CSS.
+- Veinte pruebas de lógica aprobadas, incluidas 60 rutas y 40 semillas de llegada temprana. Pruebas de navegador de sonido/controles, feedback, impacto y movimiento reducido; capturas en `artifacts/game-feel*.png`.

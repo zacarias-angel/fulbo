@@ -5,15 +5,27 @@ import {motionTuning,smoothRange} from './motion';
 export class Dribble {
  position=new Vector3(.22,motionTuning.ball.radius+.015,-.55);
  target=this.position.clone();controlFoot=new Vector3();transitionOrigin=this.position.clone();
- transitionId=-1;
+  transitionId=-1;
+ jumpId=-1;jumpOrigin=this.position.clone();
 
  reset(x:number){
   this.position.set(x+.22,motionTuning.ball.radius+.015,-.55);
-  this.target.copy(this.position);this.transitionOrigin.copy(this.position);this.transitionId=-1;
+  this.target.copy(this.position);this.transitionOrigin.copy(this.position);this.transitionId=-1;this.jumpId=-1;this.jumpOrigin.copy(this.position);
  }
 
  update(s:Simulation,dt:number,left:Vector3,right:Vector3){
   if(dt<=0)return;
+  if(s.jumpTime>=0){
+   if(this.jumpId!==s.jumpId){this.jumpId=s.jumpId;this.jumpOrigin.copy(this.position);}
+   const p=Math.min(1,s.jumpTime/motionTuning.jump.duration),arc=Math.sin(Math.PI*p),follow=smoothRange(p,0,.30);
+   this.position.set(
+    this.jumpOrigin.x+(s.x+.12-this.jumpOrigin.x)*follow+.10*Math.sin(2*Math.PI*p),
+    this.jumpOrigin.y+(motionTuning.ball.radius+.015-this.jumpOrigin.y)*p+motionTuning.jump.ballLift*arc,
+    this.jumpOrigin.z+(-.55-this.jumpOrigin.z)*p-motionTuning.jump.ballReach*arc
+   );
+   this.position.x=Math.max(s.x-.55,Math.min(s.x+.55,this.position.x));
+   this.target.copy(this.position);return;
+  }
   if(this.transitionId!==s.laneTransitionId){
    this.transitionId=s.laneTransitionId;this.transitionOrigin.copy(this.position);
   }

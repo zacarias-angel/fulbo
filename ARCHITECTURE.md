@@ -32,5 +32,22 @@ Importar FBX de personaje con skin y animaciones compatibles del mismo rig (idle
 ## Control corporal
 Pose Landmarker: 33 puntos; usar hombros, cadera, rodillas y tobillos. Calibrar centro y ancho de hombros; normalizar desplazamiento lateral; histéresis, rearme, suavizado moderado y cooldown. Salto mediante gesto de brazos configurable para evitar saltos físicos. Bloquear cambio de participante durante sesión; si confianza cae, no emitir acciones y pausar tras pérdida sostenida. Medir latencia y falsos positivos; probar con iluminación real. Adaptador intercambiable para sensores futuros.
 
+## Rivales, trucos y efectos implementados
+`Item` incluye aproximación, tipo de entrada y tiempo de barrida. La simulación controla avance, inicio de barrida, altura de colisión y recompensa de sombrerito. Eventos visuales con id creciente se mantienen en un buffer de 64 entradas; el render los consume una sola vez.
+
+`world/Opponent.ts` construye rivales articulados con geometrías/materiales compartidos y estado visual derivado del reloj de simulación. El pool conserva los actores entre filas/partidas. `character/AirTrickPose.ts` superpone el gesto aéreo mediante orientaciones globales sobre el rig importado; `Dribble.ts` controla arco y recepción de pelota. `world/ArcadeEffects.ts` mantiene partículas, ondas y estela con capacidades fijas, y libera sus recursos al desmontar la escena. Pausa y reinicio afectan también a poses, partículas, cámara y trayectoria aérea.
+
+## Progresión y planificación de filas
+`game/balance.ts` reúne niveles, frecuencia de relojes, probabilidad de barreras humanas y mínimos de separación. El tiempo transcurrido de simulación se mantiene monotónico; `timeLimit` combina duración inicial y segundos extra, limitado a 600 s. Recoger un reloj cambia el límite de la sesión sin modificar el reloj usado por animaciones/dificultad.
+
+Cada fila lleva `rowId`, `safeLane` y tiempos previstos de llegada. El planificador integra la velocidad creciente y la recuperación de impactos y considera la aproximación propia de los rivales. Una fila posterior no adelanta a una anterior en una ruta sin impactos. Los pickups se programan por su tiempo de llegada, no por la distancia inicial del rival móvil.
+
+`wall` es un único obstáculo lógico con dos actores y un volumen lateral continuo; evita dobles impactos/recompensas. `clock` es un pickup de recogida única, con su propio pool y feedback. Las vallas `barrier` y los rivales `defender` conservan sus tipos y visuales.
+
+## Respuesta audiovisual
+El generador utiliza anticipación temporal de 2,35/2,6 s y primera generación a 0,45 s, manteniendo el orden/separación de encuentros. La cámara, las marcas instanciadas del campo, las partículas y la cadencia usan el reloj de simulación. El loop introduce 45 ms de hitstop tras un impacto y descarta el acumulador de ese intervalo para evitar una aceleración posterior.
+
+`GameAudio.ts` procesa los mismos eventos visuales: contexto creado al gesto del usuario, máximo de 14 voces y parada al pausar, silenciar o desmontar. `ArcadeEffects.ts` reutiliza 12 sprites de recompensa, 24 líneas periféricas, ondas, partículas y estela. Las preferencias de movimiento reducido suprimen el balanceo/FOV de cámara, las líneas de velocidad y las animaciones CSS. Rachas y escapes ajustados se mantienen en la simulación sin cambiar las recompensas base.
+
 ## API propuesta
 GET /api/config; POST /api/sessions; POST /api/sessions/:id/result. Validar esquema y sesión, evitar duplicados. Resultados locales no equivalen a ranking competitivo antifraude; para premios competitivos diseñar validación autoritativa adicional. Persistencia opcional en etapa posterior.

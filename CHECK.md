@@ -13,6 +13,10 @@
 - [x] Defensores, obstáculos, monedas y colisiones barridas.
 - [x] Generación de patrones alcanzables; pruebas con semillas repetibles.
 - [x] Puntos, energía, dificultad, final y reinicio.
+- [x] Rivales articulados, barridas, sombrerito y efectos con pausa/reinicio.
+- [x] Relojes +5 s, barreras humanas y rutas comprobadas con controles en múltiples semillas.
+- [x] Llegada inicial en menos de 3,1 s y anticipación acotada en filas posteriores.
+- [x] Game feel, audio con silencio y verificación de movimiento reducido en Chromium.
 
 ## Fase 3 — UI
 - [x] Verificar PNG, alfa y recortes medidos de botones e iconos.
@@ -29,6 +33,6 @@
 - [ ] Build local sin internet, incluidos modelos y WASM.
 - [ ] Probar 30 partidas consecutivas sin fugas ni bloqueos.
 - [ ] Objetivo inicial 60 FPS en PC objetivo; medir percentiles y memoria.
-- [ ] Confirmar partida <=90 s en configuración inicial, reinicio y pausa segura.
+- [ ] Confirmar en el tótem la duración inicial de 90 s, ampliación por relojes hasta 600 s, reinicio y pausa segura.
 - [ ] Validar iluminación, distancia, seguridad física y permisos.
 - [ ] Revisar licencias y personalización comercial.
