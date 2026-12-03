@@ -1,0 +1,73 @@
+{
+  "source": "buttons.png",
+  "size": [
+    1254,
+    1254
+  ],
+  "sprites": {
+    "green": {
+      "x": 36,
+      "y": 77,
+      "w": 568,
+      "h": 248,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "green-pressed": {
+      "x": 622,
+      "y": 77,
+      "w": 569,
+      "h": 248,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "blue": {
+      "x": 36,
+      "y": 366,
+      "w": 568,
+      "h": 240,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "blue-pressed": {
+      "x": 622,
+      "y": 366,
+      "w": 569,
+      "h": 240,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "yellow": {
+      "x": 36,
+      "y": 644,
+      "w": 568,
+      "h": 242,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "yellow-pressed": {
+      "x": 622,
+      "y": 644,
+      "w": 569,
+      "h": 242,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "red": {
+      "x": 36,
+      "y": 925,
+      "w": 568,
+      "h": 243,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "disabled": {
+      "x": 622,
+      "y": 925,
+      "w": 569,
+      "h": 243,
+      "padding": 0,
+      "nineSlice": null
+    }
+  }
+}

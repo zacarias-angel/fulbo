@@ -1,0 +1,73 @@
+{
+  "source": "icons.png",
+  "size": [
+    1254,
+    1254
+  ],
+  "sprites": {
+    "ball": {
+      "x": 42,
+      "y": 46,
+      "w": 246,
+      "h": 256,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "coin": {
+      "x": 334,
+      "y": 44,
+      "w": 252,
+      "h": 264,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "trophy": {
+      "x": 630,
+      "y": 46,
+      "w": 276,
+      "h": 262,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "timer": {
+      "x": 948,
+      "y": 29,
+      "w": 249,
+      "h": 292,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "left": {
+      "x": 35,
+      "y": 370,
+      "w": 249,
+      "h": 210,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "right": {
+      "x": 334,
+      "y": 370,
+      "w": 250,
+      "h": 210,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "up": {
+      "x": 667,
+      "y": 353,
+      "w": 203,
+      "h": 247,
+      "padding": 0,
+      "nineSlice": null
+    },
+    "pause": {
+      "x": 34,
+      "y": 653,
+      "w": 255,
+      "h": 260,
+      "padding": 0,
+      "nineSlice": null
+    }
+  }
+}
