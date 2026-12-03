@@ -4,7 +4,7 @@ import {difficultyAt,gameBalance} from './balance.ts';
 export type Action = 'LEFT' | 'RIGHT' | 'JUMP' | 'PAUSE';
 export type Phase = 'MENU' | 'COUNTDOWN' | 'RUNNING' | 'PAUSED' | 'RESULTS';
 export type Config = {duration:number;maxEnergy:number;initialSpeed:number;maxSpeed:number};
-export const defaultConfig:Config={duration:90,maxEnergy:3,initialSpeed:18,maxSpeed:32};
+export const defaultConfig:Config={duration:90,maxEnergy:3,initialSpeed:26.4,maxSpeed:40};
 export type Item={id:number;kind:'coin'|'clock'|'barrier'|'defender'|'wall';lane:number;z:number;handled:boolean;tackle?:'run'|'slide';approachSpeed?:number;slideElapsed?:number;rowId?:number;safeLane?:number;arrivalAt?:number;encounterGap?:number};
 export type GameEvent={id:number;type:'coin'|'time'|'level'|'hit'|'dodge'|'sombrero'|'slide'|'jump'|'land'|'turn'|'nearMiss'|'streak';x:number;z:number};
 export function isHazard(item:Item){return item.kind==='barrier'||item.kind==='defender'||item.kind==='wall';}
@@ -74,8 +74,7 @@ export class Simulation {
    for(let i=0;i<22;i++){const mid=(low+high)/2;if(this.predictTravel(mid)+approach*mid<-z)low=mid;else high=mid;}
    return high;
   }
-   chooseSafeLane(candidates:number[],level:number){
-    if(level<3){candidates.sort((a,b)=>Math.abs(a-this.lastSafeLane)-Math.abs(b-this.lastSafeLane));return candidates[0];}
+    chooseSafeLane(candidates:number[]){
     const near=candidates.filter(lane=>Math.abs(lane-this.lastSafeLane)<=1);
     if(near.length&&this.random()<.82){
      const moving=near.filter(lane=>lane!==this.lastSafeLane),pool=moving.length&&this.random()<.65?moving:near;
@@ -91,7 +90,7 @@ export class Simulation {
     const double=!humanWall&&difficulty.doubleChance>0&&this.random()<difficulty.doubleChance;
    let safeLane:number;
    if(humanWall){lane=this.random()<.5?-1:0;safeLane=lane===-1?1:-1;this.lastWallRow=rowId;}
-    else safeLane=this.chooseSafeLane(double?[-1,0,1]:[-1,0,1].filter(value=>value!==lane),difficulty.level);
+     else safeLane=this.chooseSafeLane(double?[-1,0,1]:[-1,0,1].filter(value=>value!==lane));
     const specs:{kind:Item['kind'];lane:number;approach:number}[]=[];
     const lanes=double?[-1,0,1].filter(value=>value!==safeLane):[lane];
     for(const [index,blocked] of lanes.entries()){

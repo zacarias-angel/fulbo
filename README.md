@@ -29,7 +29,7 @@ Flechas izquierda/derecha o A/D cambian de carril. Espacio o flecha arriba hace 
 
 `server/config.json` permite ajustar duración (1–600 segundos), energía (1–10), velocidad inicial y máxima (hasta 40). El servidor relee este archivo en cada solicitud de configuración; el cliente lo consulta al abrir la página. En desarrollo Vite usa los valores predeterminados de `client/src/game/simulation.ts`.
 
-Velocidades actuales: **18 → 32**. La primera fila se genera a los 0,45 s de carrera y llega aproximadamente a los 2,8 s, después de la cuenta regresiva. El botón musical del encabezado activa/silencia los sonidos; se habilitan con la interacción del jugador.
+Velocidades actuales: **26,4 → 40**. El nivel 1 parte del perfil completo del antiguo nivel 4. La primera fila se genera a los 0,45 s de carrera y llega aproximadamente entre los 2,45 y 2,65 s, después de la cuenta regresiva. El botón musical del encabezado activa/silencia los sonidos; se habilitan con la interacción del jugador.
 
 ## Assets y animaciones
 - Los tres fondos originales se usan en menú, instrucciones y resultados, convertidos a WebP.
@@ -55,7 +55,7 @@ npm run character
 Los originales permanecen en la raíz. Informes medidos: `client/public/assets/asset-report.json` y `client/public/assets/characters/animation-report.json`.
 
 ## Rivales, barridas y sombrerito
-- Rivales arcade articulados con camiseta, pantalón, botas y cara; piernas, rodillas y brazos animados. Su avance adicional progresa de 2,8–4,2 m/s al inicio a 4–5,6 m/s en la dificultad máxima.
+- Rivales arcade articulados con camiseta, pantalón, botas y cara; piernas, rodillas y brazos animados. Su avance adicional progresa de 3,52–5,04 m/s al inicio a 5–7 m/s en la dificultad máxima.
 - Parte de los rivales realiza barridas. Aviso de aro rojo y marcador antes de lanzarse; bajan el cuerpo, extienden una pierna y dejan marcas y partículas de césped. Otros mantienen la carrera de frente.
 - El salto dura 1 s e incluye elevación de la pelota por delante, arco por encima de la cabeza, backspin moderado, halo, estela y recepción amortiguada. Cada salto hace el gesto; **superar efectivamente a un rival por arriba suma +100 y un sombrerito**. Cambiar de carril sin saltar sigue sumando +50 por regate.
 - Un rival en barrida tiene menor altura de colisión que uno de pie. Los rivales de pie requieren llegar a la parte alta del salto; una barrida se puede saltar antes. La energía se descuenta una sola vez por rival.
@@ -63,17 +63,17 @@ Los originales permanecen en la raíz. Informes medidos: `client/public/assets/a
 - Carrera, barrida, salto y efectos se congelan en pausa y se limpian/reinician al empezar otra partida. Resultados incluye el contador de sombreritos.
 
 ## Progresión, relojes y barrera humana
-- Cinco niveles, uno cada 20 s jugados: Calentamiento, En partido, Presión alta, Modo pro y A todo gas. La velocidad sube suavemente hasta el máximo configurado durante los primeros 100 s. Intervalos base al inicio de cada nivel: **2,6 / 1,85 / 1,15 / 0,95 / 0,82 s**, interpolados entre niveles.
-- Desde nivel 3, filas dobles de vallas/rivales ocupan dos carriles y dejan un corredor libre. Probabilidad de fila doble: 35 % / 50 % / 65 % en niveles 3 / 4 / 5. Se alternan con filas simples y barreras humanas.
+- Cinco niveles, uno cada 20 s jugados: Modo pro, A todo gas, Sin respiro, Élite y Máxima presión. La velocidad sube suavemente hasta el máximo configurado durante los primeros 100 s. Intervalos base al inicio de cada nivel: **0,95 / 0,82 / 0,74 / 0,68 / 0,62 s**, interpolados entre niveles.
+- Las filas dobles de vallas/rivales están activas desde el comienzo, ocupan dos carriles y dejan un corredor libre. Probabilidades en niveles 1–5: **50 % / 65 % / 76 % / 86 % / 94 %**. Se alternan con filas simples y barreras humanas. El primer nivel también hereda la frecuencia inicial de barridas del antiguo nivel 4 (53,2 % de los rivales).
 - El espacio mínimo depende de la maniobra: 0,72 s por carril más 0,28 s de margen. Los cambios de dos carriles conservan al menos 1,72 s, mientras las filas que mantienen el corredor pueden llegar más seguidas. La siguiente generación usa el intervalo efectivo para evitar una cola de obstáculos lejanos.
 - **Relojes +5 s**: empiezan a generarse después de los primeros 12 s, espaciados al menos siete filas y 14 s de generación. Se sitúan en la ruta libre y amplían el límite real de la partida, con confirmación en el HUD y partículas verdes. Sumar tiempo no reduce la dificultad. Límite total de 600 s, recogida única y pausa/reinicio coherentes.
-- Se conservan las **vallas amarillas**. Desde nivel 2 aparecen, ocasionalmente, **dos futbolistas quietos formando una barrera de tiro libre en dos carriles contiguos**. El tercero queda libre; las marcas del césped y los pickups permiten leer la ruta, sin un cartel que tape el campo. Hay al menos tres filas intermedias antes de otra barrera humana.
+- Se conservan las **vallas amarillas**. Desde nivel 1 aparecen, ocasionalmente, **dos futbolistas quietos formando una barrera de tiro libre en dos carriles contiguos**. El tercero queda libre; las marcas del césped y los pickups permiten leer la ruta, sin un cartel que tape el campo. Hay al menos tres filas intermedias antes de otra barrera humana.
 - La formación tiene una colisión continua en sus dos carriles y cuenta como un único obstáculo: no se puede atravesar el hueco entre los jugadores y un choque no descuenta doble energía. Puede superarse por el carril libre o con un salto alto bien sincronizado.
 - El generador programa tiempos de llegada teniendo en cuenta aceleración y velocidad de aproximación de los rivales, para que estos no alcancen una barrera estática de otra fila. Monedas y relojes se sincronizan con la llegada de su fila.
 - Ajustes en `client/src/game/balance.ts`. Los resultados muestran nivel alcanzado, relojes recogidos y segundos extra.
 
 ## Game feel
-- Anticipación de 2,35 s por fila y 2,6 s para barreras humanas, manteniendo la planificación por tiempos de llegada. Se evita acumular obstáculos lejanos a unos 7 s de distancia temporal.
+- Anticipación de 2 s por fila y 2,2 s para barreras humanas, manteniendo la planificación por tiempos de llegada. Se evita acumular obstáculos lejanos a unos 7 s de distancia temporal.
 - Césped con 14 franjas de corte y 7 marcas transversales reutilizables, estelas periféricas, polvo de pisadas y cadencia de carrera que acompaña la velocidad.
 - Cámara con seguimiento lateral amortiguado, variación leve del campo de visión, inclinación mínima y respuesta al aterrizaje. Impactos con congelación de 45 ms, destello y vibración breve, sin recuperar de golpe el tiempo detenido.
 - Recompensas flotantes con un pool de 12 etiquetas, pulsos de puntuación/energía, halo de recogida y feedback compacto cerca del HUD. Escapes ajustados se destacan con «¡Por poco!» y conservan la recompensa de +50.
@@ -105,7 +105,7 @@ La prueba de navegador requiere Chromium de Playwright y usa el puerto 5175; la 
 
 `test:feel` usa el puerto 5180 para comprobar la llegada temprana, ausencia del cartel de barrera, desbloqueo/silencio de audio, salto por teclado después de usar el control sonoro, rachas, puntos flotantes, impactos y movimiento reducido. Capturas `artifacts/game-feel.png`, `game-feel-impact.png` e informe `game-feel-verification.json`.
 
-`test:density` usa el puerto 5181 para recorrer una partida generada hasta nivel 3, verificar al menos cuatro obstáculos visibles con ruta libre y reproducir la secuencia. Capturas `artifacts/density-level-3.png`, `density-sequence.png` e informe `density-verification.json`. Los tests de lógica miden la densidad durante 20 recorridos: alrededor de 17 filas y 24 obstáculos por 20 s en nivel 3, frente a 8 filas al inicio, con hasta seis obstáculos simultáneos.
+`test:density` usa el puerto 5181 para comprobar que ya en nivel 1 aparecen al menos cuatro obstáculos visibles con ruta libre y reproducir la secuencia. Capturas `artifacts/density-level-1.png`, `density-sequence.png` e informe `density-verification.json`. Los tests fijan explícitamente el perfil inicial equivalente al antiguo nivel 4. En 20 recorridos medidos, los primeros 20 s tienen de media 27,8 obstáculos, y los niveles siguientes 32,9 / 35,8 / 37,75 / 39,75, con hasta seis simultáneos.
 
 ## Estado de la implementación
 MVP de teclado/táctil implementado. Simulación a paso fijo, spawn por semilla con uno o dos carriles bloqueados por fila y ruta libre, colisiones barridas, pooling, progresión, relojes y sesión local inicialmente de 90 s. No incluye todavía MediaPipe, ranking persistente, API de sesiones/resultados ni personalización de patrocinadores. El objetivo de 60 FPS y las 30 partidas consecutivas deben comprobarse en el tótem real.

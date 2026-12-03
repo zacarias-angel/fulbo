@@ -22,9 +22,9 @@ try{
   await page.getByRole('button',{name:'¡A LA CANCHA!'}).click();await page.getByRole('button',{name:'¡VAMOS!'}).click();await page.waitForSelector('[data-phase="RUNNING"]');
  };
  await page.goto('http://127.0.0.1:5180');await begin();
- await page.waitForFunction(()=>globalThis.__feelSession.items.some(item=>item.kind==='barrier'||item.kind==='defender'));
- const opening=await page.evaluate(()=>{const s=globalThis.__feelSession;const item=s.items.find(item=>item.kind==='barrier'||item.kind==='defender');return {arrival:item.arrivalAt,z:item.z,initialSpeed:s.config.initialSpeed,maxSpeed:s.config.maxSpeed};});
- assert.ok(opening.arrival<3.1&&opening.z>-65);assert.equal(opening.initialSpeed,18);assert.equal(opening.maxSpeed,32);
+ await page.waitForFunction(()=>globalThis.__feelSession.items.some(item=>['wall','barrier','defender'].includes(item.kind)));
+ const opening=await page.evaluate(()=>{const s=globalThis.__feelSession;const item=s.items.find(item=>['wall','barrier','defender'].includes(item.kind));return {arrival:item.arrivalAt,z:item.z,initialSpeed:s.config.initialSpeed,maxSpeed:s.config.maxSpeed};});
+ assert.ok(opening.arrival<3.1&&opening.z>-65);assert.equal(opening.initialSpeed,26.4);assert.equal(opening.maxSpeed,40);
  assert.equal(await page.locator('.wall-hint').count(),0);
  await page.getByRole('button',{name:'Silenciar sonido'}).click();assert.equal(await page.getByRole('button',{name:'Activar sonido'}).getAttribute('aria-pressed'),'false');
  assert.equal(await page.evaluate(()=>globalThis.__feelWorld.audio.enabled),false);
@@ -32,6 +32,7 @@ try{
  await page.keyboard.press('Space');await page.waitForFunction(()=>globalThis.__feelSession.jumpId===1);
  await page.evaluate(()=>{
   const s=globalThis.__feelSession;s.spawnIn=999;s.jumpTime=-1;s.height=0;s.x=2.5;s.lane=1;s.laneTransitionElapsed=.72;s.laneTransitionFrom=s.laneTransitionTo=2.5;
+  s.energy=3;s.invulnerable=0;s.streak=0;s.bestStreak=0;globalThis.__feelWorld.effects.reset();
   s.items=[{id:400,kind:'wall',lane:-1,z:-24,handled:false},...[2,4,6].map((z,index)=>({id:401+index,kind:'coin',lane:1,z:-z,handled:false}))];
  });
  await page.waitForFunction(()=>globalThis.__feelSession.streak>=3);await page.keyboard.press('Escape');await page.waitForSelector('[data-phase="PAUSED"]');

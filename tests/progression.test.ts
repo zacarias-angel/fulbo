@@ -13,7 +13,16 @@ test('difficulty progresses in five levels without resetting when time is added'
  }
  const s=running();s.time=80;s.extraTime=40;s.step(1/60);assert.equal(s.difficulty.level,5);assert.ok(s.speed>s.config.initialSpeed);
  s.time=120;s.config={...defaultConfig,duration:180};s.step(1/60);assert.equal(s.speed,s.config.maxSpeed);
- assert.equal(difficultyAt(0).wallChance,0);assert.ok(difficultyAt(80).slideChance>difficultyAt(20).slideChance);
+ assert.ok(difficultyAt(0).wallChance>0);assert.ok(difficultyAt(80).slideChance>difficultyAt(20).slideChance);
+});
+
+test('level one starts with the complete former level-four difficulty profile',()=>{
+ const initial=difficultyAt(0);assert.equal(initial.level,1);assert.equal(initial.label,'MODO PRO');
+ assert.equal(initial.rowGap,.95);assert.equal(initial.doubleChance,.50);assert.equal(initial.wallChance,.19);
+ assert.equal(initial.defenderChance,.60);assert.equal(initial.slideChance,.532);
+ assert.equal(initial.rivalMinSpeed,3.52);assert.equal(initial.rivalMaxSpeed,5.04);assert.equal(defaultConfig.initialSpeed,26.4);
+ assert.equal(defaultConfig.maxSpeed,40);assert.equal(gameBalance.wallStartSeconds,0);
+ const final=difficultyAt(100);assert.ok(final.rowGap<initial.rowGap&&final.doubleChance>initial.doubleChance&&final.slideChance>initial.slideChance);
 });
 
 test('clock extends the real deadline, is collected once, freezes in pause and resets cleanly',()=>{
@@ -46,7 +55,7 @@ test('seeded rows retain old obstacles, have two-person walls and guide pickups 
    assert.ok(hazard.arrivalAt!-previousArrival>=required-.001);previousArrival=hazard.arrivalAt!;previousSafe=hazard.safeLane!;
    assert.ok(hazards.every(item=>item.arrivalAt===hazard.arrivalAt&&item.safeLane===hazard.safeLane));
    if(hazard.kind==='wall'){
-    assert.ok(time>=20);assert.equal(blocked[1]-blocked[0],1);assert.ok(row-lastWall>=gameBalance.wallCooldownRows);lastWall=row;walls++;
+    assert.ok(time>=gameBalance.wallStartSeconds);assert.equal(blocked[1]-blocked[0],1);assert.ok(row-lastWall>=gameBalance.wallCooldownRows);lastWall=row;walls++;
    }
    clocks+=items.filter(item=>item.kind==='clock').length;
   }
@@ -55,8 +64,8 @@ test('seeded rows retain old obstacles, have two-person walls and guide pickups 
  assert.ok(kinds.has('barrier')&&kinds.has('defender')&&kinds.has('wall'));assert.ok(walls>0&&clocks>0);
 });
 
-test('level three produces substantially more encounters and multiple visible obstacles',()=>{
- const rows=[0,0,0,0,0],actors=[0,0,0,0,0];let pairedRows=0,maxVisible=0;
+test('the opening has former level-four density and later levels keep increasing it',()=>{
+ const rows=[0,0,0,0,0],actors=[0,0,0,0,0];let pairedRows=0,maxVisible=0,steadyOpeningActors=0;
  for(let seed=1;seed<=20;seed++){
   const s=new Simulation({...defaultConfig,duration:120});s.start(seed);s.step(3);const passed=new Set<number>(),counted=new Set<number>();
   for(let tick=0;tick<100*60;tick++){
@@ -64,20 +73,22 @@ test('level three produces substantially more encounters and multiple visible ob
    if(next&&!s.laneChanging&&next.safeLane!==s.lane)s.action(next.safeLane!<s.lane?'LEFT':'RIGHT');
    s.step(1/60);assert.equal(s.energy,3);
    const visible=s.items.filter(item=>isHazard(item)&&item.z>-65&&item.z<5);
-   if(s.difficulty.level>=3)maxVisible=Math.max(maxVisible,visible.reduce((sum,item)=>sum+(item.kind==='wall'?2:1),0));
+   maxVisible=Math.max(maxVisible,visible.reduce((sum,item)=>sum+(item.kind==='wall'?2:1),0));
    for(const item of s.items.filter(isHazard)){
     const row=item.rowId!;
     if(!counted.has(row)){const group=s.items.filter(other=>other.rowId===row&&isHazard(other));if(group.length===2)pairedRows++;counted.add(row);}
     if(item.handled&&!passed.has(row)){
-     passed.add(row);const level=s.difficulty.level-1,group=s.items.filter(other=>other.rowId===row&&isHazard(other));rows[level]++;actors[level]+=group.reduce((sum,other)=>sum+(other.kind==='wall'?2:1),0);
+     passed.add(row);const level=s.difficulty.level-1,group=s.items.filter(other=>other.rowId===row&&isHazard(other)),count=group.reduce((sum,other)=>sum+(other.kind==='wall'?2:1),0);rows[level]++;actors[level]+=count;
+     if(s.time>=5&&s.time<20)steadyOpeningActors+=count;
     }
    }
   }
  }
  const average=rows.map(total=>total/20),averageActors=actors.map(total=>total/20);
- assert.ok(average[2]>=14&&average[2]>average[0]*1.6,JSON.stringify({average,averageActors}));
- assert.ok(averageActors[2]>=20);assert.ok(pairedRows>100);assert.ok(maxVisible>=5);
- console.log('Density per 20s:',JSON.stringify({rows:average,obstacles:averageActors,maxVisible}));
+ const openingRate=steadyOpeningActors/15;
+ assert.ok(average[0]>=15&&averageActors[0]>=24&&openingRate>=28,JSON.stringify({average,averageActors,openingRate}));
+ assert.ok(averageActors[4]>averageActors[0]*1.15);assert.ok(pairedRows>100);assert.ok(maxVisible>=5);
+ console.log('Density per 20s:',JSON.stringify({rows:average,obstacles:averageActors,steadyOpeningRate:openingRate,maxVisible}));
 });
 
 test('clock pickups retain a real-time cooldown despite denser late rows',()=>{

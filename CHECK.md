@@ -16,7 +16,7 @@
 - [x] Rivales articulados, barridas, sombrerito y efectos con pausa/reinicio.
 - [x] Relojes +5 s, barreras humanas y rutas comprobadas con controles en múltiples semillas.
 - [x] Llegada inicial en menos de 3,1 s y anticipación acotada en filas posteriores.
-- [x] Nivel 3 con secuencias densas y filas dobles; corredor accesible, cooldown temporal de relojes y prueba visual de cuatro o más obstáculos.
+- [x] Nivel 1 con el antiguo perfil de nivel 4 y aumento posterior; filas dobles desde la salida, corredor accesible y prueba visual de cuatro o más obstáculos.
 - [x] Game feel, audio con silencio y verificación de movimiento reducido en Chromium.
 
 ## Fase 3 — UI

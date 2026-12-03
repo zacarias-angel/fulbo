@@ -17,10 +17,11 @@ try{
   const s=new Simulation();s.start(42);world.update(s,0);s.step(3);s.spawnIn=999;
   const check=(value,message)=>{if(!value)throw new Error(message);};
   const advance=seconds=>{for(let i=0;i<Math.round(seconds*60);i++){s.step(1/60);world.update(s,1/60);}};
-  s.items=[{id:90,kind:'defender',lane:1,z:-14,handled:false,tackle:'run',approachSpeed:4,slideElapsed:-1},{id:91,kind:'defender',lane:0,z:-14,handled:false,tackle:'slide',approachSpeed:4,slideElapsed:-1}];advance(1/60);
+  const startZ=-(s.config.initialSpeed+4)*.86;
+  s.items=[{id:90,kind:'defender',lane:1,z:startZ,handled:false,tackle:'run',approachSpeed:4,slideElapsed:-1},{id:91,kind:'defender',lane:0,z:startZ,handled:false,tackle:'slide',approachSpeed:4,slideElapsed:-1}];advance(1/60);
   const runner=world.objects.get(90).userData.actor,slider=world.objects.get(91).userData.actor;
-  const angle=runner.legs[0].hip.rotation.x;advance(.2);check(runner.legs[0].hip.rotation.x!==angle,'Runner legs did not animate');check(slider.warning.visible,'No slide warning');
-  advance(.2);check(slider.slideProgress>0,'Rival did not start sliding');
+  const angle=runner.legs[0].hip.rotation.x;advance(.25);check(runner.legs[0].hip.rotation.x!==angle,'Runner legs did not animate');check(slider.warning.visible,'No slide warning');
+  advance(.15);
   window.magic={world,s,advance,check,runner,slider};
  });
  await page.screenshot({path:'artifacts/rivals-running.png'});
@@ -59,6 +60,7 @@ try{
  });
  if(!samples.some(frame=>frame.ball[1]>4.8&&frame.ball[1]>frame.playerHeight+2.2))throw new Error('Ball did not clear the player head');
  if(!samples.some(frame=>frame.trail>2&&frame.particles>0))throw new Error('No trick effects were visible');
+ if(!samples.some(frame=>frame.slide>.8))throw new Error('Rival did not complete its slide');
  if(errors.length)throw new Error(errors.join('\n'));
  await fs.writeFile('artifacts/magic-verification.json',JSON.stringify({result,samples},null,2));
  await page.evaluate(()=>window.magic.world.dispose());

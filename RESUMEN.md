@@ -71,3 +71,10 @@ Fecha / objetivo / avances / pruebas / decisiones / bloqueos / próximo paso.
 - Cooldown de relojes de 14 s entre generaciones para compensar el mayor número de filas.
 - Veintidós tests aprobados. Medición en 20 recorridos: nivel 3 promedia 17,4 filas y 23,95 obstáculos por cada 20 s; nivel 5, 19,45 filas y 32,75 obstáculos. Hasta seis obstáculos visibles. Rutas sin salto verificadas en 60 recorridos.
 - Revisada secuencia de nivel 3 generada por el juego y reproducción con controles: `artifacts/density-level-3.png`, `density-sequence.png` y `density-verification.json`.
+
+## 2026-12-03 — El antiguo nivel 4 pasa a ser el nivel 1
+- Tras la aclaración del usuario, trasladado el perfil completo del antiguo nivel 4 al inicio: intervalo 0,95 s, filas dobles al 50 %, barreras humanas, frecuencia de barridas y velocidad inicial 26,4.
+- Nueva progresión: intervalos 0,95 / 0,82 / 0,74 / 0,68 / 0,62 s, dobles al 50 / 65 / 76 / 86 / 94 %, velocidad hasta 40. Se mantiene el margen necesario para cruzar carriles.
+- Anticipación de 2–2,2 s y primera generación a 0,45 s, con relojes y reinicio sin cambios de reglas.
+- Veintitrés tests aprobados, incluido un contrato explícito del perfil inicial. En 20 recorridos: 27,8 obstáculos en los primeros 20 s y 32,9 / 35,8 / 37,75 / 39,75 en los niveles posteriores; el tramo inicial estable equivale a unos 30,9 obstáculos por 20 s.
+- Prueba visual de nivel 1 con al menos cuatro obstáculos y reproducción sin perder energía; captura `artifacts/density-level-1.png`.

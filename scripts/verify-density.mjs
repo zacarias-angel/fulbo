@@ -25,22 +25,22 @@ try{
   let visible=[];
   for(const seed of [1,7,11,42]){
    s.start(seed);s.step(3);
-   for(let tick=0;tick<59*60;tick++){
+   for(let tick=0;tick<19.5*60;tick++){
     const next=s.items.filter(item=>hazard(item)&&!item.handled&&item.z<0).sort((a,b)=>a.arrivalAt-b.arrivalAt)[0];
     if(next&&!s.laneChanging&&next.safeLane!==s.lane)s.action(next.safeLane<s.lane?'LEFT':'RIGHT');
     s.step(1/60);
     visible=s.items.filter(item=>hazard(item)&&item.z>-60&&item.z<.3);
-    if(s.time>=40&&s.difficulty.level===3&&!s.laneChanging&&visible.reduce((count,item)=>count+(item.kind==='wall'?2:1),0)>=4)break;
+    if(s.time>=4&&s.difficulty.level===1&&!s.laneChanging&&visible.reduce((count,item)=>count+(item.kind==='wall'?2:1),0)>=4)break;
    }
    if(!s.laneChanging&&visible.reduce((count,item)=>count+(item.kind==='wall'?2:1),0)>=4)break;
   }
   s.events=[];s.phase='PAUSED';
   const world=globalThis.__densityWorld;world.dribble.reset(s.x);world.lastDistance=s.distance;world.lastSimTime=s.time;world.effects.reset();
-  return {time:s.time,level:s.difficulty.level,energy:s.energy,rowGap:s.difficulty.rowGap,visible:visible.map(item=>({kind:item.kind,lane:item.lane,z:item.z,row:item.rowId})),visibleObstacles:visible.reduce((count,item)=>count+(item.kind==='wall'?2:1),0)};
+  return {time:s.time,level:s.difficulty.level,energy:s.energy,rowGap:s.difficulty.rowGap,doubleChance:s.difficulty.doubleChance,visible:visible.map(item=>({kind:item.kind,lane:item.lane,z:item.z,row:item.rowId})),visibleObstacles:visible.reduce((count,item)=>count+(item.kind==='wall'?2:1),0)};
  });
- await page.waitForSelector('[data-phase="PAUSED"]');assert.equal(report.level,3);assert.equal(report.energy,3);assert.ok(report.visibleObstacles>=4);
+ await page.waitForSelector('[data-phase="PAUSED"]');assert.equal(report.level,1);assert.equal(report.energy,3);assert.ok(report.visibleObstacles>=4);assert.ok(report.rowGap<=.95);assert.equal(report.doubleChance,.5);
  assert.equal(await page.locator('.wall-hint').count(),0);
- await page.screenshot({path:'artifacts/density-level-3.png',style:'.modal-overlay{visibility:hidden!important}'});
+ await page.screenshot({path:'artifacts/density-level-1.png',style:'.modal-overlay{visibility:hidden!important}'});
  await page.getByRole('button',{name:'SEGUIR JUGANDO'}).click();
  await page.evaluate(()=>{
   globalThis.__densityBot=setInterval(()=>{
@@ -54,6 +54,6 @@ try{
  await page.screenshot({path:'artifacts/density-sequence.png',style:'.modal-overlay{visibility:hidden!important}'});
  await page.evaluate(()=>clearInterval(globalThis.__densityBot));assert.deepEqual(errors,[]);
  await fs.writeFile('artifacts/density-verification.json',JSON.stringify(report,null,2));
- console.log('Density browser OK: generated level-3 sequence with four or more visible obstacles, reachable corridor, no overlay, live playback and pause.');
+ console.log('Density browser OK: level one already uses the former level-four profile, with four or more visible obstacles, reachable corridor, no overlay, live playback and pause.');
  console.log(JSON.stringify(report,null,2));
 }finally{await browser.close();await server.close();}

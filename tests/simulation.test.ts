@@ -1,9 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Simulation,defaultConfig} from '../client/src/game/simulation.ts';
+import {Simulation,defaultConfig,isHazard,blockedLanes} from '../client/src/game/simulation.ts';
 import {motionTuning} from '../client/src/character/motion.ts';
 function running(seed=1){const s=new Simulation();s.start(seed);s.step(3);return s;}
-test('seeded introductory rows reproduce and leave two free lanes',()=>{const a=running(42),b=running(42);for(let i=0;i<300;i++){a.spawn();b.spawn();}assert.deepEqual(a.items,b.items);for(let i=0;i<a.items.length;i+=5){const row=a.items.slice(i,i+5);assert.equal(row.filter(o=>o.kind!=='coin').length,1);assert.ok(row.filter(o=>o.kind==='coin').every(c=>c.lane!==row[0].lane));}});
+test('seeded opening rows already include advanced patterns and a free corridor',()=>{
+ const a=running(42),b=running(42);let doubles=0,walls=0;
+ for(let i=0;i<80;i++){a.spawn();b.spawn();const row=a.items.filter(item=>item.rowId===i),hazards=row.filter(isHazard);assert.ok(hazards.length>=1&&hazards.length<=2);if(hazards.length===2)doubles++;if(hazards[0].kind==='wall')walls++;
+  const blocked=[...new Set(hazards.flatMap(blockedLanes))];assert.ok(blocked.length<=2&&!blocked.includes(hazards[0].safeLane!));
+  assert.ok(row.filter(item=>!isHazard(item)).every(item=>item.lane===hazards[0].safeLane));
+ }
+ assert.deepEqual(a.items,b.items);assert.ok(doubles>0&&walls>0);
+});
 test('swept collisions hit once, including at high travel speeds',()=>{const s=running();s.items=[{id:0,kind:'defender',lane:0,z:-2,handled:false}];s.step(.4);assert.equal(s.energy,2);s.step(.01);assert.equal(s.energy,2);});
 test('a well-timed jump clears a barrier or a standing rival',()=>{for(const kind of ['barrier','defender'] as const){const s=running();s.jumpTime=.4;s.items=[{id:0,kind,lane:0,z:-.8,handled:false}];s.step(1/60);assert.equal(s.energy,3);if(kind==='defender'){assert.equal(s.sombreros,1);assert.equal(s.score,100);}}});
 test('coin and dodge scoring, lane limits, pause and reset',()=>{const s=running();s.items=[{id:0,kind:'coin',lane:0,z:-.7,handled:false},{id:1,kind:'defender',lane:-1,z:-.7,handled:false}];s.step(1/60);assert.equal(s.coins,1);assert.equal(s.score,60);s.action('RIGHT');s.action('RIGHT');assert.equal(s.lane,1);s.action('PAUSE');const d=s.distance;s.step(1);assert.equal(s.distance,d);s.action('PAUSE');assert.equal(s.phase,'RUNNING');s.start(2);assert.equal(s.score,0);assert.equal(s.coins,0);assert.equal(s.energy,3);assert.equal(s.items.length,0);});
