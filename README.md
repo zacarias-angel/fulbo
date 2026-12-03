@@ -39,7 +39,7 @@ Velocidades actuales: **18 → 32**. La primera fila se genera a los 0,45 s de c
 - **Soccer Spin se dispara una sola vez al cambiar de carril**, hacia izquierda o derecha, y después vuelve a Jogging con crossfade. Durante una maniobra se puede dejar un siguiente cambio en cola; la pose actual no se reinicia de golpe. Pulsar contra el límite no dispara otra animación. No se reproduce automáticamente en resultados.
 - Personaje, animación y pelota comparten una secuencia de **0,72 s**. Los frames 0–38 a 30 FPS conservan la preparación del giro; el desplazamiento lateral tiene una curva suave que empieza después del apoyo y termina al recuperar la carrera. Mezclas de entrada/salida de 0,14/0,16 s. El GLB conserva ambos clips originales. Ajustes en `client/src/character/motion.ts`.
 - `client/src/character/Dribble.ts` toma las posiciones reales de los huesos de los pies. La pelota se aproxima al apoyo, acompaña el arrastre y se libera hacia el nuevo carril con una trayectoria independiente y amortiguada. Radio arcade de 0,24, próxima al suelo; rodado basado en distancia real, con límite angular, pausa y reinicio coordinados.
-- El reloj de simulación controla también las poses y la pelota: renderizar más fotogramas no adelanta el gesto. Las colisiones usan la posición lateral efectiva; las filas mantienen al menos 2 s entre encuentros previstos para permitir dos cambios completos.
+- El reloj de simulación controla también las poses y la pelota: renderizar más fotogramas no adelanta el gesto. Las colisiones usan la posición lateral efectiva; la separación de encuentros se adapta al número de carriles que hay que cruzar.
 - Los clips originales de carrera y regate se conservan; el desplazamiento horizontal del root se fija durante el juego. Para el salto, `AirTrickPose.ts` añade un gesto de elevación, recogida de piernas y equilibrio de brazos, orientando los huesos en espacio global para respetar los ejes del FBX.
 - Para añadir clips específicos de salto, esquiva o tropiezo, seguir `assets/mixamo/README.md`. La descarga de esos clips requiere sesión Adobe. El conversor admite los FBX adicionales; hay que revisar visualmente la compatibilidad del rig.
 - Texturas generadas por código: `environment/grass.png` (césped seamless 512×512) y `environment/advertising.png` (valla 1024×256). La pelota genera su textura Canvas localmente.
@@ -63,8 +63,10 @@ Los originales permanecen en la raíz. Informes medidos: `client/public/assets/a
 - Carrera, barrida, salto y efectos se congelan en pausa y se limpian/reinician al empezar otra partida. Resultados incluye el contador de sombreritos.
 
 ## Progresión, relojes y barrera humana
-- Cinco niveles, uno cada 20 s jugados: Calentamiento, En partido, Presión alta, Modo pro y A todo gas. La velocidad sube suavemente hasta el máximo configurado durante los primeros 100 s. Las barridas y los rivales son más frecuentes; el intervalo de encuentros baja de 2,6 a 2 s.
-- **Relojes +5 s**: empiezan a generarse después de los primeros 12 s, espaciados al menos siete filas. Se sitúan en la ruta libre y amplían el límite real de la partida, con confirmación en el HUD y partículas verdes. Sumar tiempo no reduce la dificultad. Límite total de 600 s, recogida única y pausa/reinicio coherentes.
+- Cinco niveles, uno cada 20 s jugados: Calentamiento, En partido, Presión alta, Modo pro y A todo gas. La velocidad sube suavemente hasta el máximo configurado durante los primeros 100 s. Intervalos base al inicio de cada nivel: **2,6 / 1,85 / 1,15 / 0,95 / 0,82 s**, interpolados entre niveles.
+- Desde nivel 3, filas dobles de vallas/rivales ocupan dos carriles y dejan un corredor libre. Probabilidad de fila doble: 35 % / 50 % / 65 % en niveles 3 / 4 / 5. Se alternan con filas simples y barreras humanas.
+- El espacio mínimo depende de la maniobra: 0,72 s por carril más 0,28 s de margen. Los cambios de dos carriles conservan al menos 1,72 s, mientras las filas que mantienen el corredor pueden llegar más seguidas. La siguiente generación usa el intervalo efectivo para evitar una cola de obstáculos lejanos.
+- **Relojes +5 s**: empiezan a generarse después de los primeros 12 s, espaciados al menos siete filas y 14 s de generación. Se sitúan en la ruta libre y amplían el límite real de la partida, con confirmación en el HUD y partículas verdes. Sumar tiempo no reduce la dificultad. Límite total de 600 s, recogida única y pausa/reinicio coherentes.
 - Se conservan las **vallas amarillas**. Desde nivel 2 aparecen, ocasionalmente, **dos futbolistas quietos formando una barrera de tiro libre en dos carriles contiguos**. El tercero queda libre; las marcas del césped y los pickups permiten leer la ruta, sin un cartel que tape el campo. Hay al menos tres filas intermedias antes de otra barrera humana.
 - La formación tiene una colisión continua en sus dos carriles y cuenta como un único obstáculo: no se puede atravesar el hueco entre los jugadores y un choque no descuenta doble energía. Puede superarse por el carril libre o con un salto alto bien sincronizado.
 - El generador programa tiempos de llegada teniendo en cuenta aceleración y velocidad de aproximación de los rivales, para que estos no alcancen una barrera estática de otra fila. Monedas y relojes se sincronizan con la llegada de su fila.
@@ -87,6 +89,7 @@ npm run test:motion
 npm run test:magic
 npm run test:progression
 npm run test:feel
+npm run test:density
 npm run test:browser
 npm run build
 npm run test:browser -- --production
@@ -101,6 +104,8 @@ La prueba de navegador requiere Chromium de Playwright y usa el puerto 5175; la 
 `test:progression` usa el puerto 5179 para comprobar el HUD de nivel, la barrera humana junto a las vallas existentes, el reloj, la ampliación real de tiempo, la pausa, los resultados y el reinicio. Capturas en `artifacts/human-wall-and-clock.png`, `extra-time-hud.png` y `progression-results.png`. Los tests de simulación comprueban también rutas con controles reales en 60 recorridos a dos rangos de velocidad.
 
 `test:feel` usa el puerto 5180 para comprobar la llegada temprana, ausencia del cartel de barrera, desbloqueo/silencio de audio, salto por teclado después de usar el control sonoro, rachas, puntos flotantes, impactos y movimiento reducido. Capturas `artifacts/game-feel.png`, `game-feel-impact.png` e informe `game-feel-verification.json`.
+
+`test:density` usa el puerto 5181 para recorrer una partida generada hasta nivel 3, verificar al menos cuatro obstáculos visibles con ruta libre y reproducir la secuencia. Capturas `artifacts/density-level-3.png`, `density-sequence.png` e informe `density-verification.json`. Los tests de lógica miden la densidad durante 20 recorridos: alrededor de 17 filas y 24 obstáculos por 20 s en nivel 3, frente a 8 filas al inicio, con hasta seis obstáculos simultáneos.
 
 ## Estado de la implementación
 MVP de teclado/táctil implementado. Simulación a paso fijo, spawn por semilla con uno o dos carriles bloqueados por fila y ruta libre, colisiones barridas, pooling, progresión, relojes y sesión local inicialmente de 90 s. No incluye todavía MediaPipe, ranking persistente, API de sesiones/resultados ni personalización de patrocinadores. El objetivo de 60 FPS y las 30 partidas consecutivas deben comprobarse en el tótem real.

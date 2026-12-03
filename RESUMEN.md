@@ -64,3 +64,10 @@ Fecha / objetivo / avances / pruebas / decisiones / bloqueos / próximo paso.
 - Respuesta de cámara suave, impacto de 45 ms, etiquetas de recompensa reutilizables, pulsos de HUD, rachas y escapes ajustados sin alterar los puntos base.
 - Audio sintético local con control de silencio, pausa y límite de voces. Movimiento reducido comprobado para cámara, estelas y CSS.
 - Veinte pruebas de lógica aprobadas, incluidas 60 rutas y 40 semillas de llegada temprana. Pruebas de navegador de sonido/controles, feedback, impacto y movimiento reducido; capturas en `artifacts/game-feel*.png`.
+
+## 2026-12-03 — Mayor densidad desde nivel 3
+- Sustituida la separación universal de unos 2 s por intervalos base de 2,6 / 1,85 / 1,15 / 0,95 / 0,82 s. El espacio extra se calcula por la maniobra necesaria, manteniendo al menos 1,72 s para dos cambios de carril.
+- Añadidas filas dobles mixtas de vallas/rivales en niveles 3–5, sincronizadas en su llegada y con corredor libre compartido. Se mantienen las barreras humanas y las vallas anteriores.
+- Cooldown de relojes de 14 s entre generaciones para compensar el mayor número de filas.
+- Veintidós tests aprobados. Medición en 20 recorridos: nivel 3 promedia 17,4 filas y 23,95 obstáculos por cada 20 s; nivel 5, 19,45 filas y 32,75 obstáculos. Hasta seis obstáculos visibles. Rutas sin salto verificadas en 60 recorridos.
+- Revisada secuencia de nivel 3 generada por el juego y reproducción con controles: `artifacts/density-level-3.png`, `density-sequence.png` y `density-verification.json`.

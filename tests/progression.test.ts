@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Simulation,defaultConfig,isHazard,blockedLanes} from '../client/src/game/simulation.ts';
 import {difficultyAt,gameBalance} from '../client/src/game/balance.ts';
+import {motionTuning} from '../client/src/character/motion.ts';
 
 function running(seed=1){const s=new Simulation();s.start(seed);s.step(3);s.spawnIn=999;return s;}
 
@@ -35,13 +36,15 @@ test('seeded rows retain old obstacles, have two-person walls and guide pickups 
  const kinds=new Set<string>();let walls=0,clocks=0;
  for(const time of [0,25,45,65,90]){
   const a=running(42),b=running(42);a.time=b.time=time;
-  let lastWall=-999,previousArrival=-Infinity;
+  let lastWall=-999,previousArrival=-Infinity,previousSafe=0;
   for(let row=0;row<80;row++){
    a.spawn();b.spawn();const items=a.items.filter(item=>item.rowId===row),hazards=items.filter(isHazard);
-   assert.equal(hazards.length,1);const hazard=hazards[0];kinds.add(hazard.kind);
-   const blocked=blockedLanes(hazard);assert.ok(blocked.length<=2);assert.ok(!blocked.includes(hazard.safeLane!));
+   assert.ok(hazards.length>=1&&hazards.length<=2);const hazard=hazards[0];hazards.forEach(item=>kinds.add(item.kind));
+   const blocked=[...new Set(hazards.flatMap(blockedLanes))];assert.ok(blocked.length<=2);assert.ok(!blocked.includes(hazard.safeLane!));
    for(const item of items.filter(item=>!isHazard(item)))assert.equal(item.lane,hazard.safeLane);
-   assert.ok(hazard.arrivalAt!-previousArrival>=a.difficulty.rowGap-.001);previousArrival=hazard.arrivalAt!;
+   const required=Math.max(a.difficulty.rowGap,Math.abs(hazard.safeLane!-previousSafe)*motionTuning.dodge.duration+gameBalance.laneReactionMargin);
+   assert.ok(hazard.arrivalAt!-previousArrival>=required-.001);previousArrival=hazard.arrivalAt!;previousSafe=hazard.safeLane!;
+   assert.ok(hazards.every(item=>item.arrivalAt===hazard.arrivalAt&&item.safeLane===hazard.safeLane));
    if(hazard.kind==='wall'){
     assert.ok(time>=20);assert.equal(blocked[1]-blocked[0],1);assert.ok(row-lastWall>=gameBalance.wallCooldownRows);lastWall=row;walls++;
    }
@@ -50,6 +53,38 @@ test('seeded rows retain old obstacles, have two-person walls and guide pickups 
   assert.deepEqual(a.items,b.items);
  }
  assert.ok(kinds.has('barrier')&&kinds.has('defender')&&kinds.has('wall'));assert.ok(walls>0&&clocks>0);
+});
+
+test('level three produces substantially more encounters and multiple visible obstacles',()=>{
+ const rows=[0,0,0,0,0],actors=[0,0,0,0,0];let pairedRows=0,maxVisible=0;
+ for(let seed=1;seed<=20;seed++){
+  const s=new Simulation({...defaultConfig,duration:120});s.start(seed);s.step(3);const passed=new Set<number>(),counted=new Set<number>();
+  for(let tick=0;tick<100*60;tick++){
+   const next=s.items.filter(item=>isHazard(item)&&!item.handled&&item.z<0).sort((a,b)=>(a.arrivalAt??Infinity)-(b.arrivalAt??Infinity))[0];
+   if(next&&!s.laneChanging&&next.safeLane!==s.lane)s.action(next.safeLane!<s.lane?'LEFT':'RIGHT');
+   s.step(1/60);assert.equal(s.energy,3);
+   const visible=s.items.filter(item=>isHazard(item)&&item.z>-65&&item.z<5);
+   if(s.difficulty.level>=3)maxVisible=Math.max(maxVisible,visible.reduce((sum,item)=>sum+(item.kind==='wall'?2:1),0));
+   for(const item of s.items.filter(isHazard)){
+    const row=item.rowId!;
+    if(!counted.has(row)){const group=s.items.filter(other=>other.rowId===row&&isHazard(other));if(group.length===2)pairedRows++;counted.add(row);}
+    if(item.handled&&!passed.has(row)){
+     passed.add(row);const level=s.difficulty.level-1,group=s.items.filter(other=>other.rowId===row&&isHazard(other));rows[level]++;actors[level]+=group.reduce((sum,other)=>sum+(other.kind==='wall'?2:1),0);
+    }
+   }
+  }
+ }
+ const average=rows.map(total=>total/20),averageActors=actors.map(total=>total/20);
+ assert.ok(average[2]>=14&&average[2]>average[0]*1.6,JSON.stringify({average,averageActors}));
+ assert.ok(averageActors[2]>=20);assert.ok(pairedRows>100);assert.ok(maxVisible>=5);
+ console.log('Density per 20s:',JSON.stringify({rows:average,obstacles:averageActors,maxVisible}));
+});
+
+test('clock pickups retain a real-time cooldown despite denser late rows',()=>{
+ const s=running();s.time=50;s.spawn();assert.equal(s.items.filter(item=>item.kind==='clock').length,1);
+ for(let i=0;i<20;i++)s.spawn();assert.equal(s.items.filter(item=>item.kind==='clock').length,1);
+ s.time+=gameBalance.clockCooldownSeconds;s.spawn();assert.equal(s.items.filter(item=>item.kind==='clock').length,2);
+ s.start(2);assert.equal(s.lastClockAt,-gameBalance.clockCooldownSeconds);assert.equal(s.nextSpawnGap,gameBalance.initialRowGap);
 });
 
 test('a human wall blocks both occupied lanes including the space between players, but leaves the third free',()=>{

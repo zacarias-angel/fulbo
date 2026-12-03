@@ -42,6 +42,8 @@ Pose Landmarker: 33 puntos; usar hombros, cadera, rodillas y tobillos. Calibrar 
 
 Cada fila lleva `rowId`, `safeLane` y tiempos previstos de llegada. El planificador integra la velocidad creciente y la recuperación de impactos y considera la aproximación propia de los rivales. Una fila posterior no adelanta a una anterior en una ruta sin impactos. Los pickups se programan por su tiempo de llegada, no por la distancia inicial del rival móvil.
 
+Desde nivel 3 una fila puede contener dos obstáculos independientes sincronizados por `arrivalAt`. Su unión de carriles bloqueados deja un corredor compartido. `encounterGap` combina el intervalo de dificultad con el coste de pasar del corredor previo al nuevo (0,72 s por carril + 0,28 s), y `nextSpawnGap` utiliza ese intervalo efectivo. Esto permite secuencias densas sin reservar dos segundos para filas que no necesitan cruzar dos carriles. Los relojes añaden un cooldown temporal de 14 s además del espaciado por filas.
+
 `wall` es un único obstáculo lógico con dos actores y un volumen lateral continuo; evita dobles impactos/recompensas. `clock` es un pickup de recogida única, con su propio pool y feedback. Las vallas `barrier` y los rivales `defender` conservan sus tipos y visuales.
 
 ## Respuesta audiovisual

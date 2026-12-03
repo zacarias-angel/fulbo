@@ -12,6 +12,7 @@
     "test:magic": "node scripts/verify-magic.mjs",
     "test:progression": "node scripts/verify-progression.mjs",
     "test:feel": "node scripts/verify-feel.mjs",
+    "test:density": "node scripts/verify-density.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
